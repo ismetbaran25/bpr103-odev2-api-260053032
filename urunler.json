@@ -1,0 +1,146 @@
+[
+  {
+    "id": 1,
+    "ad": "Türk kahvesi",
+    "kategori": "kahve",
+    "fiyat": 60,
+    "aciklama": "Bakır cezvede közde pişen, yanında lokumla gelen klasik.",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 2,
+    "ad": "Latte",
+    "kategori": "kahve",
+    "fiyat": 85,
+    "aciklama": "Çift shot espresso ve ipeksi süt köpüğü.",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 3,
+    "ad": "Cappuccino",
+    "kategori": "kahve",
+    "fiyat": 85,
+    "aciklama": "Eşit ölçüde espresso, sıcak süt ve yoğun köpük.",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 4,
+    "ad": "Fındıklı mocha",
+    "kategori": "kahve",
+    "fiyat": 95,
+    "aciklama": "Espresso, bitter çikolata ve Karadeniz fındığı ezmesi.",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 5,
+    "ad": "Ev yapımı limonata",
+    "kategori": "soguk-icecek",
+    "fiyat": 70,
+    "aciklama": "Alanya limonlarından, taze naneyle her sabah hazırlanır.",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 6,
+    "ad": "Buzlu latte",
+    "kategori": "soguk-icecek",
+    "fiyat": 90,
+    "aciklama": "Sıcak sahil gününde serinleten bol buzlu latte.",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 7,
+    "ad": "Mango smoothie",
+    "kategori": "soguk-icecek",
+    "fiyat": 105,
+    "aciklama": "Alanya mangosu, yoğurt ve bir tutam bal.",
+    "vejetaryen": true,
+    "stokta": false
+  },
+  {
+    "id": 8,
+    "ad": "Soğuk demleme",
+    "kategori": "soguk-icecek",
+    "fiyat": 95,
+    "aciklama": "On iki saat soğukta demlenen yumuşak içimli kahve.",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 9,
+    "ad": "Kaşarlı tost",
+    "kategori": "atistirmalik",
+    "fiyat": 110,
+    "aciklama": "Köy ekmeğinde bol eski kaşar, yanında domates ve zeytin.",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 10,
+    "ad": "Sucuklu tost",
+    "kategori": "atistirmalik",
+    "fiyat": 130,
+    "aciklama": "Kasap sucuğu ve kaşarla çıtır çıtır kızarmış tost.",
+    "vejetaryen": false,
+    "stokta": true
+  },
+  {
+    "id": 11,
+    "ad": "Ton balıklı sandviç",
+    "kategori": "atistirmalik",
+    "fiyat": 165,
+    "aciklama": "Ton balığı, mısır, roka ve limonlu mayonez.",
+    "vejetaryen": false,
+    "stokta": true
+  },
+  {
+    "id": 12,
+    "ad": "Tavuklu wrap",
+    "kategori": "atistirmalik",
+    "fiyat": 175,
+    "aciklama": "Izgara tavuk, közlenmiş biber ve yoğurtlu sos.",
+    "vejetaryen": false,
+    "stokta": true
+  },
+  {
+    "id": 13,
+    "ad": "Brownie",
+    "kategori": "tatli",
+    "fiyat": 120,
+    "aciklama": "Yoğun çikolatalı, içi yumuşak cevizli kek.",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 14,
+    "ad": "Limonlu cheesecake",
+    "kategori": "tatli",
+    "fiyat": 140,
+    "aciklama": "Bisküvi tabanlı, ferah limon kremalı cheesecake.",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 15,
+    "ad": "Sıcak çikolatalı sufle",
+    "kategori": "tatli",
+    "fiyat": 150,
+    "aciklama": "Kaşığı daldırınca akan sıcak çikolata, yanında dondurma.",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 16,
+    "ad": "Meyveli waffle",
+    "kategori": "tatli",
+    "fiyat": 160,
+    "aciklama": "Taze çilek, muz ve akçaağaç şurubuyla Belçika waffle'ı.",
+    "vejetaryen": true,
+    "stokta": false
+  }
+]
