@@ -86,25 +86,21 @@ async function dene(yol, yontem = "GET", govde) {
 ```js
 await dene("/");
 ```
-![GET /](ekran-goruntuleri/01-kok.png)
 
 ### GET /api/urunler
 ```js
 await dene("/api/urunler?kategori=tatli&sirala=fiyat-azalan");
 ```
-![Ürün listesi](ekran-goruntuleri/02-urunler.png)
 
 ### GET /api/urunler/istatistik
 ```js
 await dene("/api/urunler/istatistik");
 ```
-![İstatistik](ekran-goruntuleri/03-istatistik.png)
 
 ### GET /api/urunler/:id
 ```js
 await dene("/api/urunler/3");
 ```
-![Tek ürün](ekran-goruntuleri/04-tek-urun.png)
 
 ### POST /api/urunler
 ```js
@@ -113,7 +109,6 @@ await dene("/api/urunler", "POST", {
   aciklama: "Tarçınlı sıcak sahlep.", vejetaryen: true, stokta: true,
 });
 ```
-![Ürün ekleme](ekran-goruntuleri/05-urun-ekle.png)
 
 ### PUT /api/urunler/:id
 ```js
@@ -122,13 +117,11 @@ await dene("/api/urunler/17", "PUT", {
   aciklama: "Tarçınlı sıcak sahlep.", vejetaryen: true, stokta: false,
 });
 ```
-![Ürün güncelleme](ekran-goruntuleri/06-urun-guncelle.png)
 
 ### DELETE /api/urunler/:id
 ```js
 await dene("/api/urunler/17", "DELETE");
 ```
-![Ürün silme](ekran-goruntuleri/07-urun-sil.png)
 
 ### POST /api/siparisler
 ```js
@@ -137,31 +130,28 @@ await dene("/api/siparisler", "POST", {
   kalemler: [{ urunId: 5, adet: 2 }, { urunId: 13, adet: 1 }],
 });
 ```
-![Sipariş oluşturma](ekran-goruntuleri/08-siparis-ekle.png)
 
 ### GET /api/siparisler
 ```js
 await dene("/api/siparisler?durum=hazirlaniyor");
 ```
-![Sipariş listesi](ekran-goruntuleri/09-siparisler.png)
 
 ### GET /api/siparisler/:id
 ```js
 await dene("/api/siparisler/1");
 ```
-![Tek sipariş](ekran-goruntuleri/10-tek-siparis.png)
 
 ### PUT /api/siparisler/:id
 ```js
-await dene("/api/siparisler/1", "PUT", { durum: "hazir" });
+// hazirlaniyor → hazir → teslim-edildi (her istekte yalnızca bir sonraki durum)
+await dene("/api/siparisler/1", "PUT", { durum: "teslim-edildi" });
 ```
-![Durum değiştirme](ekran-goruntuleri/11-siparis-durum.png)
+![Durum değiştirme](ekran-goruntuleri/siparis-durum.jpeg)
 
 ### DELETE /api/siparisler/:id
 ```js
 await dene("/api/siparisler/2", "DELETE");
 ```
-![Sipariş iptali](ekran-goruntuleri/12-siparis-iptal.png)
 
 ### Hatalı istekler
 
@@ -169,25 +159,25 @@ Denetim hatası (400): tek harfli ad, metin olarak fiyat, olmayan kategori.
 ```js
 await dene("/api/urunler", "POST", { ad: "A", kategori: "pizza", fiyat: "85", aciklama: "", vejetaryen: true, stokta: true });
 ```
-![Denetim hatası](ekran-goruntuleri/13-hata-denetim.png)
+![Denetim hatası](ekran-goruntuleri/hata-denetim.jpeg)
 
 Bulunamayan kayıt (404):
 ```js
 await dene("/api/urunler/999");
 ```
-![Bulunamayan kayıt](ekran-goruntuleri/14-hata-bulunamadi.png)
+![Bulunamayan kayıt](ekran-goruntuleri/hata-bulunamadi.jpeg)
 
 Geçersiz durum geçişi (400): teslim edilmiş siparişi geri almak.
 ```js
 await dene("/api/siparisler/1", "PUT", { durum: "hazirlaniyor" });
 ```
-![Geçersiz durum geçişi](ekran-goruntuleri/15-hata-durum.png)
+![Geçersiz durum geçişi](ekran-goruntuleri/hata-durum.jpeg)
 
 Tanımlanmamış adres (404):
 ```js
 await dene("/api/olmayan-adres");
 ```
-![Tanımlanmamış adres](ekran-goruntuleri/16-hata-adres.png)
+![Tanımlanmamış adres](ekran-goruntuleri/hata-adres.jpeg)
 
 ## Bilinen sınırlar
 
