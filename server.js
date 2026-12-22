@@ -67,6 +67,60 @@ app.get("/api/urunler", async (req, res) => {
   res.json(sonuc);
 });
 
+
+// İstatistik: /api/urunler/:id yolundan ÖNCE tanımlanmalı.
+// Yoksa Express "istatistik" kelimesini bir id sanar.
+app.get("/api/urunler/istatistik", async (req, res) => {
+  const urunler = await urunleriOku();
+
+  const kategoriler = {};
+  for (const kategori of KATEGORILER) {
+    kategoriler[kategori] = 0;          // önce her kategoriye 0 ver
+  }
+
+  let toplamFiyat = 0;
+  let stoktaOlmayan = 0;
+  for (const urun of urunler) {
+    kategoriler[urun.kategori] += 1;    // ürünün kategorisini bir artır
+    toplamFiyat += urun.fiyat;
+    if (!urun.stokta) {
+      stoktaOlmayan += 1;
+    }
+  }
+
+  const ortalamaFiyat = urunler.length === 0 ? 0 : Math.round(toplamFiyat / urunler.length);
+
+  res.json({ urunSayisi: urunler.length, ortalamaFiyat, stoktaOlmayan, kategoriler });
+});
+
+// Tek ürün
+app.get("/api/urunler/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ hata: "Ürün numarası bir tam sayı olmalı." });
+  }
+  const urunler = await urunleriOku();
+  const urun = urunler.find((u) => u.id === id);
+  if (!urun) {
+    return res.status(404).json({ hata: "Ürün bulunamadı." });
+  }
+  res.json(urun);
+});
+
+// Tanımlanmamış bütün adresler: 404 (bütün yolların EN ALTINDA olmalı)
+app.use((req, res) => {
+  res.status(404).json({ hata: "Böyle bir adres yok." });
+});
+
+// Hata yakalayıcı: beklenmeyen hatalar ve bozuk JSON gövdeler
+app.use((hata, req, res, next) => {
+  if (hata.type === "entity.parse.failed") {
+    return res.status(400).json({ hata: "İstek gövdesi geçerli bir JSON değil." });
+  }
+  console.error(hata);
+  res.status(500).json({ hata: "Sunucuda beklenmeyen bir hata oluştu." });
+});
+
 app.listen(PORT, () => {
   console.log(`Sunucu çalışıyor: http://localhost:${PORT}`);
 });
