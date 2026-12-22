@@ -1,0 +1,1 @@
+export const KATEGORILER = ["kahve", "soguk-icecek", "atistirmalik", "tatli"];
