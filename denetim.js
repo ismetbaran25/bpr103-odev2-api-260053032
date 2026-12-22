@@ -26,3 +26,47 @@ export function urunDenetle(govde) {
 
   return hatalar;
 }
+
+// Sipariş durumları ve her durumdan sonra gelen durum
+export const DURUMLAR = ["hazirlaniyor", "hazir", "teslim-edildi"];
+export const SONRAKI_DURUM = { hazirlaniyor: "hazir", hazir: "teslim-edildi" };
+
+// Siparişi denetler; urunler: dosyadaki güncel ürün listesi
+export function siparisDenetle(govde, urunler) {
+  const hatalar = [];
+  const { masaNo, kalemler } = govde;
+
+  if (!Number.isInteger(masaNo) || masaNo < 1 || masaNo > 30) {
+    hatalar.push("Masa numarası 1 ile 30 arasında bir tam sayı olmalı.");
+  }
+  if (!Array.isArray(kalemler) || kalemler.length === 0) {
+    hatalar.push("Sipariş en az bir kalem içermeli.");
+    return hatalar;                       // kalem yoksa kalem denetimine geçme
+  }
+
+  const gorulenUrunler = [];
+  kalemler.forEach((kalem, sira) => {
+    const onEk = `${sira + 1}. kalem: `;  // "2. kalem: ..." gibi
+
+    if (typeof kalem !== "object" || kalem === null) {
+      hatalar.push(onEk + "Kalem geçerli bir nesne olmalı.");
+      return;                             // bu kalemin geri kalanını atla
+    }
+
+    const urun = urunler.find((u) => u.id === kalem.urunId);
+    if (!urun) {
+      hatalar.push(onEk + "Böyle bir ürün yok.");
+    } else if (!urun.stokta) {
+      hatalar.push(onEk + "Bu ürün şu an stokta yok.");
+    }
+    if (!Number.isInteger(kalem.adet) || kalem.adet < 1 || kalem.adet > 10) {
+      hatalar.push(onEk + "Adet 1 ile 10 arasında bir tam sayı olmalı.");
+    }
+    if (gorulenUrunler.includes(kalem.urunId)) {
+      hatalar.push(onEk + "Bu ürün başka bir kalemde zaten var.");
+    }
+    gorulenUrunler.push(kalem.urunId);
+  });
+
+  return hatalar;
+}

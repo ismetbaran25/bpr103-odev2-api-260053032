@@ -1,6 +1,6 @@
 import express from "express";      // Express'i projeye al
-import { urunleriOku, urunleriYaz } from "./depo.js";
-import { KATEGORILER, urunDenetle } from "./denetim.js";
+import { urunleriOku, urunleriYaz, siparisleriOku, siparisleriYaz } from "./depo.js";
+import { KATEGORILER, urunDenetle, siparisDenetle, DURUMLAR, SONRAKI_DURUM } from "./denetim.js";
 
 const app = express();              // sunucuyu oluştur
 const PORT = process.env.PORT || 3000;  // Render kendi portunu verir, yoksa 3000
@@ -179,6 +179,120 @@ app.delete("/api/urunler/:id", async (req, res) => {
 
   await urunleriYaz(urunler.filter((u) => u.id !== id));
   res.status(204).end();                      // 204: gövdesiz cevap
+});
+// Sipariş listesi: en yeni en üstte, ?durum= ile süzülebilir
+app.get("/api/siparisler", async (req, res) => {
+  const { durum } = req.query;
+  if (durum !== undefined && !DURUMLAR.includes(durum)) {
+    return res.status(400).json({ hata: "Geçersiz durum." });
+  }
+
+  const siparisler = await siparisleriOku();
+  let sonuc = [...siparisler];
+  if (durum) {
+    sonuc = sonuc.filter((s) => s.durum === durum);
+  }
+  sonuc.sort((a, b) => b.id - a.id);
+  res.json(sonuc);
+});
+
+// Tek sipariş (müşterinin takip ekranı)
+app.get("/api/siparisler/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ hata: "Sipariş numarası bir tam sayı olmalı." });
+  }
+  const siparisler = await siparisleriOku();
+  const siparis = siparisler.find((s) => s.id === id);
+  if (!siparis) {
+    return res.status(404).json({ hata: "Sipariş bulunamadı." });
+  }
+  res.json(siparis);
+});
+
+// Yeni sipariş: fiyatlar ve toplam SUNUCUDA hesaplanır
+app.post("/api/siparisler", async (req, res) => {
+  const govde = req.body || {};
+  const urunler = await urunleriOku();
+  const hatalar = siparisDenetle(govde, urunler);
+  if (hatalar.length > 0) {
+    return res.status(400).json({ hata: "Sipariş geçersiz.", ayrintilar: hatalar });
+  }
+
+  // Ürünün o anki adı ve fiyatı siparişe kopyalanır
+  const kalemler = govde.kalemler.map((kalem) => {
+    const urun = urunler.find((u) => u.id === kalem.urunId);
+    return {
+      urunId: urun.id,
+      ad: urun.ad,
+      adet: kalem.adet,
+      birimFiyat: urun.fiyat,
+      araToplam: urun.fiyat * kalem.adet,
+    };
+  });
+  const toplam = kalemler.reduce((t, k) => t + k.araToplam, 0);
+
+  const siparisler = await siparisleriOku();
+  const enBuyukId = siparisler.reduce((enBuyuk, s) => Math.max(enBuyuk, s.id), 0);
+
+  const yeniSiparis = {
+    id: enBuyukId + 1,
+    masaNo: govde.masaNo,
+    kalemler,
+    toplam,
+    durum: "hazirlaniyor",
+    olusturmaTarihi: new Date().toISOString(),
+  };
+
+  await siparisleriYaz([...siparisler, yeniSiparis]);
+  res.status(201).json(yeniSiparis);
+});
+
+// Durumu bir sonrakine geçir: hazirlaniyor → hazir → teslim-edildi
+app.put("/api/siparisler/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ hata: "Sipariş numarası bir tam sayı olmalı." });
+  }
+  const siparisler = await siparisleriOku();
+  const siparis = siparisler.find((s) => s.id === id);
+  if (!siparis) {
+    return res.status(404).json({ hata: "Sipariş bulunamadı." });
+  }
+
+  const govde = req.body || {};
+  if (siparis.durum === "teslim-edildi") {
+    return res.status(400).json({ hata: "Teslim edilmiş bir sipariş değiştirilemez." });
+  }
+  if (govde.durum !== SONRAKI_DURUM[siparis.durum]) {
+    const mesaj = siparis.durum === "hazirlaniyor"
+      ? "Hazırlanan bir sipariş önce hazır durumuna geçmeli."
+      : "Hazır bir sipariş yalnızca teslim edildi durumuna geçebilir.";
+    return res.status(400).json({ hata: mesaj });
+  }
+
+  const guncelSiparis = { ...siparis, durum: govde.durum };
+  await siparisleriYaz(siparisler.map((s) => (s.id === id ? guncelSiparis : s)));
+  res.json(guncelSiparis);
+});
+
+// İptal: yalnızca "hazirlaniyor" durumundaki sipariş silinebilir
+app.delete("/api/siparisler/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ hata: "Sipariş numarası bir tam sayı olmalı." });
+  }
+  const siparisler = await siparisleriOku();
+  const siparis = siparisler.find((s) => s.id === id);
+  if (!siparis) {
+    return res.status(404).json({ hata: "Sipariş bulunamadı." });
+  }
+  if (siparis.durum !== "hazirlaniyor") {
+    return res.status(400).json({ hata: "Hazırlanmış bir sipariş iptal edilemez." });
+  }
+
+  await siparisleriYaz(siparisler.filter((s) => s.id !== id));
+  res.status(204).end();
 });
 // Tanımlanmamış bütün adresler: 404 (bütün yolların EN ALTINDA olmalı)
 app.use((req, res) => {
