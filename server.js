@@ -1,6 +1,6 @@
 import express from "express";      // Express'i projeye al
-import { urunleriOku } from "./depo.js";
-import { KATEGORILER } from "./denetim.js";
+import { urunleriOku, urunleriYaz } from "./depo.js";
+import { KATEGORILER, urunDenetle } from "./denetim.js";
 
 const app = express();              // sunucuyu oluştur
 const PORT = process.env.PORT || 3000;  // Render kendi portunu verir, yoksa 3000
@@ -107,6 +107,79 @@ app.get("/api/urunler/:id", async (req, res) => {
   res.json(urun);
 });
 
+// Yeni ürün ekle
+app.post("/api/urunler", async (req, res) => {
+  const govde = req.body || {};               // gövdesiz istekte undefined olmasın
+  const hatalar = urunDenetle(govde);
+  if (hatalar.length > 0) {
+    return res.status(400).json({ hata: "Ürün bilgileri geçersiz.", ayrintilar: hatalar });
+  }
+
+  const urunler = await urunleriOku();
+  const enBuyukId = urunler.reduce((enBuyuk, u) => Math.max(enBuyuk, u.id), 0);
+
+  // İstemciden gelen id dikkate alınmaz; alanları tek tek alıyoruz
+  const yeniUrun = {
+    id: enBuyukId + 1,
+    ad: govde.ad.trim(),
+    kategori: govde.kategori,
+    fiyat: govde.fiyat,
+    aciklama: govde.aciklama,
+    vejetaryen: govde.vejetaryen,
+    stokta: govde.stokta,
+  };
+
+  await urunleriYaz([...urunler, yeniUrun]);
+  res.status(201).json(yeniUrun);
+});
+
+// Ürünü güncelle (bütün alanlar gönderilir)
+app.put("/api/urunler/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ hata: "Ürün numarası bir tam sayı olmalı." });
+  }
+
+  const urunler = await urunleriOku();
+  if (!urunler.some((u) => u.id === id)) {
+    return res.status(404).json({ hata: "Ürün bulunamadı." });
+  }
+
+  const govde = req.body || {};
+  const hatalar = urunDenetle(govde);
+  if (hatalar.length > 0) {
+    return res.status(400).json({ hata: "Ürün bilgileri geçersiz.", ayrintilar: hatalar });
+  }
+
+  const guncelUrun = {
+    id,
+    ad: govde.ad.trim(),
+    kategori: govde.kategori,
+    fiyat: govde.fiyat,
+    aciklama: govde.aciklama,
+    vejetaryen: govde.vejetaryen,
+    stokta: govde.stokta,
+  };
+
+  await urunleriYaz(urunler.map((u) => (u.id === id ? guncelUrun : u)));
+  res.json(guncelUrun);
+});
+
+// Ürünü sil
+app.delete("/api/urunler/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ hata: "Ürün numarası bir tam sayı olmalı." });
+  }
+
+  const urunler = await urunleriOku();
+  if (!urunler.some((u) => u.id === id)) {
+    return res.status(404).json({ hata: "Ürün bulunamadı." });
+  }
+
+  await urunleriYaz(urunler.filter((u) => u.id !== id));
+  res.status(204).end();                      // 204: gövdesiz cevap
+});
 // Tanımlanmamış bütün adresler: 404 (bütün yolların EN ALTINDA olmalı)
 app.use((req, res) => {
   res.status(404).json({ hata: "Böyle bir adres yok." });
