@@ -1,15 +1,34 @@
 import express from "express";      // Express'i projeye al
+import cors from "cors";
 import { urunleriOku, urunleriYaz, siparisleriOku, siparisleriYaz } from "./depo.js";
 import { KATEGORILER, urunDenetle, siparisDenetle, DURUMLAR, SONRAKI_DURUM } from "./denetim.js";
 
 const app = express();              // sunucuyu oluştur
 const PORT = process.env.PORT || 3000;  // Render kendi portunu verir, yoksa 3000
 
+// Yalnızca GitHub Pages adresim ve geliştirme sunucusu API'yi kullanabilir
+app.use(cors({ origin: ["https://ismetbaran25.github.io", "http://localhost:5173"] }));
+
 app.use(express.json());            // gelen JSON gövdeleri okunabilsin
 
 // GET / : tarayıcıda ana adrese girilince ne dönecek
 app.get("/", (req, res) => {
-  res.json({ ad: "Steel Series API", yollar: ["GET /api/urunler"] });
+  res.json({
+    ad: "Steel Series API",
+    yollar: [
+      "GET /api/urunler",
+      "GET /api/urunler/istatistik",
+      "GET /api/urunler/:id",
+      "POST /api/urunler",
+      "PUT /api/urunler/:id",
+      "DELETE /api/urunler/:id",
+      "GET /api/siparisler",
+      "GET /api/siparisler/:id",
+      "POST /api/siparisler",
+      "PUT /api/siparisler/:id",
+      "DELETE /api/siparisler/:id",
+    ],
+  });
 });
 
 app.get("/api/urunler", async (req, res) => {
