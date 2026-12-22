@@ -182,3 +182,4 @@ await dene("/api/olmayan-adres");
 ## Bilinen sınırlar
 
 Render'ın ücretsiz planında sunucu 15 dakika istek almazsa uyur; ilk istek bir dakikaya kadar sürebilir. Veriler JSON dosyalarında durduğu için sunucu yeniden başladığında ya da yeniden yayınlandığında eklenen ürünler ve siparişler silinir, dosyalar depodaki ilk haline döner.
+
